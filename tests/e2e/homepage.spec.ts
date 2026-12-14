@@ -31,4 +31,17 @@ test.describe("Homepage", () => {
     expect(types).toContain("FAQPage");
   });
 
+  test("products showcase and footer list all three products", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("#products");
+    for (const name of ["TapDuty", "CUSP", "Grovekin"]) {
+      const tab = section.getByRole("button", { name });
+      await tab.focus();
+      await page.keyboard.press("Enter");
+      await expect(tab).toHaveAttribute("aria-pressed", "true");
+      await expect(section.getByRole("heading", { level: 3 })).toHaveText(name);
+      await expect(page.locator("footer").getByRole("link", { name })).toHaveCount(1);
+    }
+    await expect(section.getByText("In development", { exact: true })).toBeVisible();
+  });
 });

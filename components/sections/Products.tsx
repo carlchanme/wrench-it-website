@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Icon } from "@/components/Icon";
 
 type ProductsProps = {
   accent: string;
 };
 
-type ProductKey = "tapduty" | "cusp";
+type ProductKey = "tapduty" | "cusp" | "grovekin";
 
 type Product = {
   label: string;
   name: string;
   url: string;
   year: string;
+  status?: string;
   blurb: string;
   stats: { k: string; v: string }[];
   tags: string[];
@@ -59,6 +61,24 @@ const products: Record<ProductKey, Product> = {
     colorA: "#E11D34",
     colorB: "#F5A524",
   },
+  grovekin: {
+    label: "Cell Care",
+    name: "Grovekin",
+    url: "grovekin.my",
+    year: "2026",
+    status: "In development",
+    blurb:
+      "Grovekin helps churches care for their cell groups. Leaders take attendance on their own phone, and every member and cell is shown at one of five levels of health.",
+    // Product facts only: Grovekin has no users yet. No traction numbers.
+    stats: [
+      { k: "5", v: "health levels" },
+      { k: "Phase 1", v: "being built" },
+      { k: "4", v: "core areas" },
+    ],
+    tags: ["Attendance", "Cell health", "Newcomers", "Follow-up"],
+    colorA: "#6B46E8",
+    colorB: "#B6FF3C",
+  },
 };
 
 export function Products({ accent }: ProductsProps) {
@@ -72,7 +92,7 @@ export function Products({ accent }: ProductsProps) {
           <div>
             <div className="eyebrow">What we&apos;ve built</div>
             <h2 className="prd-title">
-              Real products. <span className="serif">Real users.</span>
+              Real products. <span className="serif">Built by us.</span>
             </h2>
           </div>
           <div className="prd-tabs" aria-label="Choose a product">
@@ -97,6 +117,7 @@ export function Products({ accent }: ProductsProps) {
               <span className="prd-label">{p.label}</span>
               <span className="prd-sep">·</span>
               <span className="prd-year mono">{p.year}</span>
+              {p.status && <span className="prd-status mono">{p.status}</span>}
             </div>
             <h3 className="prd-name">{p.name}</h3>
             <p className="prd-blurb">{p.blurb}</p>
@@ -133,6 +154,7 @@ export function Products({ accent }: ProductsProps) {
           <div className="prd-visual" inert aria-hidden="true">
             {active === "tapduty" && <TapDutyMock accent={accent} />}
             {active === "cusp" && <CuspMock />}
+            {active === "grovekin" && <GrovekinMock />}
           </div>
         </article>
       </div>
@@ -485,6 +507,95 @@ function CuspMock() {
           <button type="button" className="cu-phone-cta">
             Confirm booking
           </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Grovekin mock: cell health + leader attendance phone ----------
+   Own brand colours, like CUSP. Every name is a placeholder: the product has no
+   users, so the mock must not read as a real church. */
+const GK_CELLS: [string, number][] = [
+  ["Cell A", 5],
+  ["Cell B", 4],
+  ["Cell C", 3],
+  ["Cell D", 2],
+  ["Cell E", 1],
+];
+const GK_MEMBERS = ["Member 1", "Member 2", "Member 3", "Member 4", "Member 5"];
+
+function GrovekinMock() {
+  const [present, setPresent] = useState(3);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setPresent((n) => (n < GK_MEMBERS.length ? n + 1 : 2)), 1800);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="gk">
+      <div className="gk-browser">
+        <div className="gk-browser-bar">
+          <span className="td-dot td-dot-r" />
+          <span className="td-dot td-dot-y" />
+          <span className="td-dot td-dot-g" />
+          <div className="td-url mono">grovekin.my / cells</div>
+        </div>
+        <div className="gk-app">
+          <aside className="gk-side">
+            <div className="gk-side-logo">
+              <Image src="/grovekin/icon.webp" alt="" width={20} height={20} />
+              <span>Grovekin</span>
+            </div>
+            <nav>
+              <a className="is-active">Cells</a>
+              <a>Attendance</a>
+              <a>Newcomers</a>
+              <a>Follow-up</a>
+            </nav>
+          </aside>
+          <div className="gk-main">
+            <div>
+              <div className="gk-eye mono">preview · sample data</div>
+              <div className="gk-title">Cell health</div>
+            </div>
+            <div className="gk-cells">
+              {GK_CELLS.map(([name, level]) => (
+                <div className="gk-cell" key={name}>
+                  <Image src={`/grovekin/cell-lv${level}.webp`} alt="" width={32} height={48} />
+                  <span className="gk-cell-name">{name}</span>
+                  <span className="gk-meter">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <i key={n} className={n <= level ? "is-on" : ""} />
+                    ))}
+                  </span>
+                  <span className="gk-cell-level mono">Level {level}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="gk-phone">
+        <div className="gk-phone-bar">
+          <span>9:41</span>
+          <span className="mono">grovekin</span>
+        </div>
+        <div className="gk-phone-body">
+          <div className="gk-eye mono">attendance</div>
+          <div className="gk-phone-title">Cell C</div>
+          <div className="gk-phone-sub">
+            {present} of {GK_MEMBERS.length} present
+          </div>
+          {GK_MEMBERS.map((m, i) => (
+            <div className={`gk-member ${i < present ? "is-in" : ""}`} key={m}>
+              <span>{m}</span>
+              <i />
+            </div>
+          ))}
+          <span className="gk-phone-cta">Save attendance</span>
         </div>
       </div>
     </div>

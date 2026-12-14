@@ -292,7 +292,7 @@ Each section file lives at `components/sections/<Name>.tsx`. Sections accept an 
 
 ### 8.5 `Products` (`"use client"`)
 
-- Tabbed showcase with two products: `TapDuty`, `Tuckaby`. Module-level `products` record contains label, name, URL, year, blurb, 3 stats, tag chips, and brand gradient colours.
+- Tabbed showcase with three products: `TapDuty`, `CUSP`, `Grovekin` (labelled "In development"). Module-level `products` record contains label, name, URL, year, blurb, 3 stats, tag chips, and brand gradient colours.
 - State: `active: ProductKey`.
 - Tabs: ARIA `aria-pressed` button with brand-coloured dot.
 - Visit link: `href="https://${url}"` + `target="_blank"` + `rel="noopener noreferrer"` + `sr-only "(opens in new tab)"`.
