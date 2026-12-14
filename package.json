@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "botid": "^1.5.11",
-    "next": "^16.2.6",
+    "next": "^16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "resend": "^6.12.3"
@@ -26,7 +26,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.4",
-    "eslint-config-next": "^16.2.6",
+    "eslint-config-next": "^16.4.6",
     "typescript": "^6.0.3"
   },
   "overrides": {
