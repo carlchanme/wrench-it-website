@@ -11,7 +11,7 @@ purpose of these tests is to catch **design-system drift** - the moment someone
 reintroduces the purple accent, a hex color, a stats row under the hero, a
 glassmorphic card, or a hover-scale effect, a test fails with a clear message
 pointing to the violated rule. This is **not** a functional test suite. Functional
-tests (the contact form's Resend/BotID submission, the `/batch` converter logic)
+tests (the contact form's Gmail SMTP/BotID submission, the `/batch` converter logic)
 belong elsewhere and must not be mixed in.
 
 **Source of truth: `DESIGN.md`.** Every testable rule maps to at least one test.

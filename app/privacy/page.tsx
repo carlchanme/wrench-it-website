@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         </Link>
         <div className="eyebrow">Legal</div>
         <h1 className="legal-h1">Privacy Policy</h1>
-        <p className="legal-meta mono">Last updated: 28 October 2026</p>
+        <p className="legal-meta mono">Last updated: 15 December 2026</p>
 
         <section>
           <h2>Who we are</h2>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <section>
           <h2>How the form is handled</h2>
           <p>
-            When you send the form, the details are emailed to our inbox through Resend, an email
+            When you send the form, the details are emailed to our inbox through Google (Gmail), an email
             delivery service. We do not store form submissions in a database on the website. The
             message stays in our email inbox until we delete it.
           </p>
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
           <h2>Who processes data for us</h2>
           <ul>
             <li>Vercel: hosts the website and provides the BotID bot check.</li>
-            <li>Resend: delivers the contact form email to us.</li>
+            <li>Google (Gmail): delivers the contact form email to us.</li>
           </ul>
         </section>
 

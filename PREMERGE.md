@@ -6,7 +6,7 @@ Run this gate before merging anything into `master` (production). All five steps
 >
 > **Steps 1–4 also run in CI** via `.github/workflows/e2e.yml` on every PR targeting `master`
 > and on direct pushes to `master`. Run them locally to fail fast before pushing. Step 5
-> (preview-deploy smoke) is still manual — CI can't verify Resend deliverability or the
+> (preview-deploy smoke) is still manual — CI can't verify Gmail delivery or the
 > Vercel-edge security headers.
 
 ## 1. Lint
@@ -44,7 +44,7 @@ Boots a production build on port 3100 with `CONTACT_TEST_MODE=1` and runs Playwr
 - **homepage.spec** — 200, title, h1, every section anchor, skip-link, JSON-LD shape
 - **nav.spec** — dark-mode toggle flips `data-theme`, anchor links scroll into view, "Talk to us" jumps to `#contact`
 - **contact-form.spec** — client validation, happy path (intercepted), API failure UX, segmented project picker
-- **contact-api.spec** — every validation branch, honeypot, valid payload (Resend skipped)
+- **contact-api.spec** — every validation branch, honeypot, valid payload (mail send skipped)
 - **seo.spec** — `/robots.txt`, `/sitemap.xml`, `/opengraph-image`, canonical, OG/Twitter meta
 - **not-found.spec** — 404 status, branded copy, `noindex,nofollow`
 
@@ -72,7 +72,7 @@ Then manually:
 ## What's *not* in this gate
 
 - **Vercel-edge security headers** (`X-Frame-Options`, HSTS, etc. from `vercel.json`). These are applied by Vercel only, not by `next start`. Verify via curl on the preview URL in step 5.
-- **Resend deliverability.** TEST_MODE skips the actual send. The only way to verify the email actually leaves is the manual preview-deploy submission.
+- **Gmail deliverability.** TEST_MODE skips the actual send. The only way to verify the email actually leaves is the manual preview-deploy submission.
 - **Vercel BotID.** Disabled in TEST_MODE. Vercel applies it on real previews/production.
 
 ## When something fails

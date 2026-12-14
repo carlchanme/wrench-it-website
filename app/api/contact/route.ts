@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkBotId } from "botid/server";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 export const runtime = "nodejs";
 export const maxDuration = 10;
@@ -32,9 +32,11 @@ export async function POST(request: Request) {
     }
   }
 
-  const apiKey = process.env.RESEND_API_KEY || process.env.RESEND_API;
-  if (!TEST_MODE && !apiKey) {
-    console.error("Missing RESEND_API_KEY / RESEND_API");
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+  if (!TEST_MODE && (!user || !pass)) {
+    const missing = [!user && "GMAIL_USER", !pass && "GMAIL_APP_PASSWORD"].filter(Boolean);
+    console.error(`Missing ${missing.join(", ")}`);
     return bad("Mail service not configured", 500);
   }
 
@@ -63,8 +65,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const resend = new Resend(apiKey!);
-  const subject = `New WrenchIt enquiry — ${name}`;
+  // Line breaks and control characters in a name must not reach the mail header.
+  const subject = `New WrenchIt enquiry — ${name.replace(/[\p{Cc}\u2028\u2029]+/gu, " ")}`;
   const plain = [
     `Name:    ${name}`,
     `Email:   ${email}`,
@@ -83,20 +85,29 @@ export async function POST(request: Request) {
   </div>`;
 
   try {
-    const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM || "WrenchIt <onboarding@resend.dev>",
+    // Timeouts keep a stalled SMTP server from running past maxDuration.
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user, pass },
+      dnsTimeout: 2000,
+      connectionTimeout: 3000,
+      greetingTimeout: 2000,
+      socketTimeout: 4000,
+    });
+    await transporter.sendMail({
+      from: user,
       to: process.env.CONTACT_TO || "carl@wrenchit.io",
-      replyTo: email,
+      // Object form so the visitor's input is never parsed as an address list.
+      replyTo: { name: "", address: email },
       subject,
       text: plain,
       html,
     });
-    if (error) {
-      console.error("Resend error", error);
-      return bad("Mail send failed", 502);
-    }
   } catch (err) {
-    console.error("Resend exception", err);
+    const { code, responseCode, command } = err as { code?: string; responseCode?: number; command?: string };
+    console.error("SMTP send failed", { code, responseCode, command });
     return bad("Mail send failed", 502);
   }
 

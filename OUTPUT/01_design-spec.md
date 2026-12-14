@@ -26,7 +26,7 @@ Tech (match the existing repo exactly): **Next.js 16 (App Router) + React 19 +
 TypeScript (strict)**. Styling is **hand-written CSS in `app/globals.css` using
 CSS custom properties - NO Tailwind, no CSS framework, no shadcn**. Icons are
 custom SVGs in `components/Icon.tsx` - **no icon library**. Fonts via `next/font`.
-Contact form uses Resend + Vercel BotID (keep as-is). Work only on branch
+Contact form uses Gmail SMTP + Vercel BotID (keep as-is). Work only on branch
 `redesign/level3`.
 
 ## Hero composition (non-negotiable)
@@ -118,7 +118,7 @@ FAQ, Contact, Footer). Consolidate to **six**, each visually distinct:
    `/faq` route or folds into the spec section - it does not belong in the six.)
 6. **Footer CTA** - repeat the single "Start a project" CTA surrounded by extreme
    negative space. Footer chrome is one line of mono text plus a small wordmark.
-   The contact form lives here; keep Resend + BotID + honeypot wiring intact.
+   The contact form lives here; keep Gmail SMTP + BotID + honeypot wiring intact.
 
 ## Materials
 - No physical product - type is the hero. Available assets: custom SVG icons

@@ -50,7 +50,7 @@ test.describe("Contact API (direct, CONTACT_TEST_MODE=1)", () => {
     expect(await res.json()).toEqual({ ok: true });
   });
 
-  test("valid payload returns ok (Resend skipped in TEST_MODE)", async ({ request }) => {
+  test("valid payload returns ok (mail send skipped in TEST_MODE)", async ({ request }) => {
     const res = await request.post("/api/contact", { data: valid });
     expect(res.status()).toBe(200);
     expect(await res.json()).toEqual({ ok: true });

@@ -26,7 +26,7 @@ This document is the source of truth for rebuilding the WrenchIt marketing site 
 | Bundler | Turbopack | (Next.js built-in, used for `dev` and `build`) |
 | Language | TypeScript (`strict: true`) | `^6.0.3` |
 | React | React + React DOM | `^19.0.0` |
-| Email | Resend | `^6.12.3` |
+| Email | Gmail SMTP via Nodemailer | `^10.6.7` |
 | Bot protection | Vercel BotID | `^1.5.11` |
 | Lint | ESLint + `next/core-web-vitals` + `next/typescript` | `^9.39.4` |
 | Package manager | npm | `11.6.0` |
@@ -45,7 +45,7 @@ This document is the source of truth for rebuilding the WrenchIt marketing site 
 wrench-it-website/
 ├── app/
 │   ├── api/
-│   │   └── contact/route.ts          # POST handler: BotID + honeypot + Resend
+│   │   └── contact/route.ts          # POST handler: BotID + honeypot + Gmail SMTP
 │   ├── favicon.ico                   # Next.js convention → served at /favicon.ico
 │   ├── icon.png                      # Next.js convention → served at /icon.png
 │   ├── globals.css                   # All design tokens + every section's styles
@@ -392,17 +392,17 @@ Allowed projects: "Custom SaaS" | "AI automation" | "Full-stack" | "Not sure yet
 ### 10.1 Request handling pipeline (in order)
 
 1. `await checkBotId()` — **Vercel BotID Basic verification**. If `verification.isBot`, respond `403 { ok: false, error: "Access denied" }`.
-2. Verify `process.env.RESEND_API_KEY` (or fallback `RESEND_API`) is set; else `500 "Mail service not configured"`.
+2. Verify `process.env.GMAIL_USER` and `process.env.GMAIL_APP_PASSWORD` are set; else `500 "Mail service not configured"`.
 3. Parse body JSON; on failure respond `400 "Invalid JSON"`.
 4. **Honeypot check** — if `body.website` is a non-empty string, respond `200 { ok: true }` and exit. No email sent.
 5. Coerce string fields. `name`, `email`, and `message` are trimmed; `project` is matched verbatim against the allow-list (no trim). Validate lengths and email regex.
 6. Compose email (plain text + branded HTML, all interpolated user fields run through `escapeHtml`).
-7. Send via `Resend.emails.send` with:
-   - `from`: `process.env.RESEND_FROM` (default `"WrenchIt <onboarding@resend.dev>"`)
+7. Send with Nodemailer over `smtp.gmail.com:465` (TLS), with SMTP timeouts that fit `maxDuration`:
+   - `from`: `process.env.GMAIL_USER`
    - `to`: `process.env.CONTACT_TO` (default `"carl@wrenchit.io"`)
    - `replyTo`: the submitter's email
-   - `subject`: `New WrenchIt enquiry — ${name}`
-8. On Resend failure or exception, respond `502 "Mail send failed"`.
+   - `subject`: `New WrenchIt enquiry — ${name}` (control characters in `name` replaced with a space)
+8. On SMTP failure or timeout, respond `502 "Mail send failed"`.
 9. Success: `200 { ok: true }`.
 
 ### 10.2 HTML escape helper
@@ -550,8 +550,8 @@ A rebuild that misses `vercel.json` will be missing all of these.
 
 | Name | Required | Default | Purpose |
 |---|---|---|---|
-| `RESEND_API_KEY` (or `RESEND_API`) | ✅ | — | Auth for Resend SDK. Without it, the API responds `500 Mail service not configured`. |
-| `RESEND_FROM` | optional | `"WrenchIt <onboarding@resend.dev>"` | From-address for outbound mail. Must be a verified sender on Resend. |
+| `GMAIL_USER` | ✅ | — | Google account used for SMTP sign-in and as the From address. Without it, the API responds `500 Mail service not configured`. |
+| `GMAIL_APP_PASSWORD` | ✅ | — | Google App Password for that account (16 characters, no spaces). Without it, the API responds `500 Mail service not configured`. |
 | `CONTACT_TO` | optional | `"carl@wrenchit.io"` | Inbox that receives form submissions. |
 
 No env vars are required for Vercel BotID Basic — provisioning is automatic on Vercel deploys when `withBotId()` is in `next.config.ts`.
@@ -637,7 +637,7 @@ A reimplementation is "done" when **all** of the following are true:
 - [ ] `view-source:/` contains a JSON-LD `<script>` with both `ProfessionalService` and `FAQPage` entries.
 - [ ] `GET /sitemap.xml` returns a sitemap with the homepage; `GET /robots.txt` references the sitemap.
 - [ ] `GET /opengraph-image` returns a 1200×630 PNG with text left + portrait right.
-- [ ] `POST /api/contact` with a valid payload returns `200 { ok: true }` and triggers a Resend email.
+- [ ] `POST /api/contact` with a valid payload returns `200 { ok: true }` and sends an email through Gmail SMTP.
 - [ ] `POST /api/contact` with `website: "anything"` returns `200 { ok: true }` **without** sending an email.
 - [ ] `POST /api/contact` from a BotID-detected bot returns `403 { ok: false, error: "Access denied" }`.
 - [ ] `curl -I https://<deploy>/` returns all six security headers from §11.6 (X-DNS-Prefetch-Control, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy).
