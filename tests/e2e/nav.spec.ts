@@ -5,15 +5,16 @@ test.describe("Nav", () => {
     await page.goto("/");
 
     const html = page.locator("html");
-    await expect(html).toHaveAttribute("data-theme", "light");
-
-    const toggle = page.getByRole("button", { name: /switch to dark theme/i });
-    await toggle.click();
+    // Dark is the shipped default (layout.tsx stamps data-theme="dark").
     await expect(html).toHaveAttribute("data-theme", "dark");
 
-    const toggleBack = page.getByRole("button", { name: /switch to light theme/i });
-    await toggleBack.click();
+    const toLight = page.getByRole("button", { name: /switch to light theme/i });
+    await toLight.click();
     await expect(html).toHaveAttribute("data-theme", "light");
+
+    const toDark = page.getByRole("button", { name: /switch to dark theme/i });
+    await toDark.click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
   });
 
   test("primary nav anchors scroll to their sections", async ({ page }) => {
