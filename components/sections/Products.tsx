@@ -14,6 +14,8 @@ type Product = {
   label: string;
   name: string;
   url: string;
+  href?: string;
+  linkText?: string;
   year: string;
   status?: string;
   blurb: string;
@@ -65,10 +67,12 @@ const products: Record<ProductKey, Product> = {
     label: "Cell Care",
     name: "Grovekin",
     url: "grovekin.my",
+    href: "https://www.grovekin.my/",
+    linkText: "Visit Grovekin: church cell group attendance app",
     year: "2026",
     status: "In development",
     blurb:
-      "Grovekin helps churches care for their cell groups. Leaders take attendance on their own phone, and every member and cell is shown at one of five levels of health.",
+      "Grovekin is a church cell group attendance and care app. Leaders take attendance on their own phone in seconds, and pastors and elders see which cells need a visit. Built in Malaysia by WrenchIT.",
     // Product facts only: Grovekin has no users yet. No traction numbers.
     stats: [
       { k: "5", v: "health levels" },
@@ -140,12 +144,12 @@ export function Products({ accent }: ProductsProps) {
             </div>
 
             <a
-              href={`https://${p.url}`}
+              href={p.href ?? `https://${p.url}`}
               target="_blank"
               rel="noopener noreferrer"
               className="prd-visit"
             >
-              <span>Visit {p.url}</span>
+              <span>{p.linkText ?? `Visit ${p.url}`}</span>
               <Icon name="arrow-up" size={16} />
               <span className="sr-only"> (opens in new tab)</span>
             </a>

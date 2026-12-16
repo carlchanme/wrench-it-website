@@ -39,8 +39,8 @@ export function Footer() {
                 CUSP <Icon name="arrow-up" size={11} />
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
-              <a href="https://www.grovekin.my" target="_blank" rel="noopener noreferrer">
-                Grovekin <Icon name="arrow-up" size={11} />
+              <a href="https://www.grovekin.my/" target="_blank" rel="noopener noreferrer">
+                Grovekin church cell group app <Icon name="arrow-up" size={11} />
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
             </div>
